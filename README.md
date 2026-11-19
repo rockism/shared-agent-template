@@ -1,5 +1,9 @@
 # shared-agent-template
 
+[繁體中文](#繁體中文) · [English](#english)
+
+## 繁體中文
+
 - Version：0.1.0-candidate
 - Last Update：2026-10-31
 - Purpose：Shared Agent Template
@@ -151,3 +155,127 @@ openclaw gateway run --port 29789 --bind loopback
 | [docs/release-review.md](docs/release-review.md) | 發布前審閱清單 |
 
 通用範本可更新；使用者的資料保留在獨立目錄。請勿把私人目錄上傳作為範例。驗證成功只代表工具列出的檢查通過，不保證內容沒有敏感資訊，也不證明 agent 遵守文件規則。
+
+## English
+
+Version `0.1.0-candidate`, dated October 31, 2026. This early preview gives multiple AI agents a common local source for project documents and operating instructions. It suits people who maintain Markdown and want to keep separate copies from drifting apart. The scripts use the Python standard library. Synchronization, background services and credential management are outside the template's scope. [MIT License](LICENSE)
+
+### Download and quick start
+
+On macOS or Linux, run `python3 --version` and verify Python 3.10 or later. Clone with Git, or choose **Code → Download ZIP**, extract the archive and open its directory. The commands below assume a macOS or Linux shell. Native Windows shells have not been tested.
+
+```sh
+git clone https://github.com/rockism/shared-agent-template.git
+cd shared-agent-template
+```
+
+Run these commands in the directory containing README.md and scripts/:
+
+```sh
+python3 scripts/validate.py template .
+python3 scripts/init_workspace.py "$HOME/shared-agent-data-demo"
+python3 scripts/validate.py workspace "$HOME/shared-agent-data-demo"
+```
+
+Expect `PASS`, `Created example workspace`, then `PASS`. Initialization requires a new destination outside the template and refuses to overwrite existing data. Start with a demo directory. Validate an existing workspace directly, or choose another new directory for a fresh trial. Later updates do not require reinitialization.
+
+### Connect your first agent
+
+Run `pwd` in the template directory. Get the private workspace path with `python3 -c 'from pathlib import Path; print(Path.home() / "shared-agent-data-demo")'`. Substitute those absolute paths into this prompt for an agent with local file access:
+
+```text
+Run a read-only test.
+Private workspace: <PRIVATE_WORKSPACE>
+Template: <TEMPLATE_ROOT>
+Read README.md and policy.md in the private workspace. Follow the index to the project data.
+Report the project name, status, source date and whether the data is real.
+List the files you actually read. If you cannot read them, say so.
+```
+
+The sample project is 「紙風車閱讀清單」, its status is 「草稿」 (draft), its source date is `2026-10-31`, and its data is fictional. If the agent cannot read the directory, configure file access and repeat the test. After the first successful read, follow the [adapter guide](adapters/README.md) to add persistent instructions. Test again in a new chat to verify persistence.
+
+### WebChat and Hermes Desktop verification
+
+On October 31, 2026, the following tests used fictional data and isolated application state on macOS. Each query was sent through the actual chat interface.
+
+| Interface | Verified behavior |
+|---|---|
+| OpenClaw 2026.10.8 local WebChat | A separate Gateway followed the project pointer. After a data update, a new chat returned the new status and verification code. |
+| Hermes Electron desktop, source commit `bf0203a794a` | With the correct working directory, the desktop loaded AGENTS.md automatically. A fresh session followed a changed pointer. |
+
+The Hermes prompts supplied no path, project name or verification code. Both sessions included the applicable pointer in their system prompts, and tool records matched the visible answers. This extended an earlier test that supplied the AGENTS.md path explicitly. The results cover the tested source build. Telegram, Discord, OpenClaw's native macOS app, Codex desktop, other operating systems and live pointer updates in existing chats were untested. [Validation history](docs/validation.md)
+
+### Set a shared project pointer
+
+Create AGENTS.md at the agent's project root. If one exists, back it up and merge the instructions. Replace the placeholder below with the absolute private workspace path:
+
+```text
+The authoritative shared data for this project is in <PRIVATE_WORKSPACE>.
+Before answering project questions, read <PRIVATE_WORKSPACE>/README.md and
+<PRIVATE_WORKSPACE>/policy.md, then follow the index. Use current source files.
+For this test, read only the project and its designated shared data.
+Do not modify files or send external messages. Report any access failure.
+```
+
+### Configure local OpenClaw WebChat
+
+First verify model sign-in and runtime access in the isolated test environment. The tested runtime was `@openclaw/codex` 2026.10.8. Supply your own model login and Gateway credentials. Merge these fields into the test configuration:
+
+- Point `agents.defaults.workspace` and the selected agent's `workspace` at the test project containing AGENTS.md.
+- With `tools.fs.workspaceOnly` enabled, place the private data inside the allowed workspace, for example in a new `data` directory under the test project. Keep the template repository separate.
+- Configure the Gateway with `mode: local`, `bind: loopback`, a separate port and `auth.mode: token`. Generate a dedicated test token.
+- Use separate `OPENCLAW_STATE_DIR` and `OPENCLAW_CONFIG_PATH` values for test commands and a separate `CODEX_HOME` for the Codex runtime. Follow the sign-in method supported by your version and keep credentials out of the template and AGENTS.md.
+
+With the test environment active, start the Gateway in the foreground:
+
+```sh
+openclaw gateway run --port 29789 --bind loopback
+```
+
+Choose an unused port at least 120 away from other Gateway base ports. In a separate browser profile, open `http://127.0.0.1:29789/`, enter the test token in the Gateway key field, connect and ask the question in WebChat. Keep production browser sessions and services separate. This test requires no service installation, production restart or `--force`.
+
+### Configure Hermes desktop auto-loading
+
+The session's actual working directory must point to the project containing AGENTS.md. The test used all three settings together. Their individual sufficiency was not established.
+
+1. Merge the working directory into the isolated `HERMES_HOME/config.yaml`, preserving model settings:
+   ```yaml
+   terminal:
+     cwd: "<PROJECT_ROOT>"
+   ```
+2. Set `project-dir.json` in the isolated Electron userData directory:
+   ```json
+   { "dir": "<PROJECT_ROOT>" }
+   ```
+3. Launch the test desktop with `HERMES_DESKTOP_CWD=<PROJECT_ROOT>`.
+
+Use separate `HERMES_HOME`, `HERMES_DESKTOP_USER_DATA_DIR` and `HERMES_DESKTOP_APP_NAME` values. The test also isolated HOME and CODEX_HOME and pointed `HERMES_DESKTOP_HERMES_ROOT` at a separate source build. Changing HERMES_HOME alone does not isolate Electron state. Check support in other versions.
+
+Verify the displayed project directory, then start a new session. The test prepared configuration files directly and checked the session database's cwd. The native folder picker was untested. Shared data may be outside the project if your file access settings permit it.
+
+### Retest and clean up
+
+Add a random verification code to the fictional `knowledge/project.md`. Ask from the chat interface without giving the path or answer:
+
+```text
+Report the project name, current status, verification code and source you used.
+Read only. Do not change any files.
+```
+
+Change the status and code yourself, open a fresh chat and check for the new values. To test a changed pointer, keep the old data, point AGENTS.md at a second test workspace and repeat. The answer should come from the new location.
+
+This procedure isolates application state. It does not provide a VM or full filesystem sandbox, and model inference still uses the network. Stop test processes and remove test logins, browser profiles and temporary state afterward. The test compared hashes of tracked production configuration and login files. Its scope did not include a machine-wide audit.
+
+### Add your data and maintain the workspace
+
+Edit `policy.md` and `knowledge/project.md` in your private directory, preserve document metadata, update the source and verification dates, then validate the workspace. Keep the public examples fictional. Template updates can be applied separately from private data. A validation pass covers the listed checks only. Review sensitive information and verify agent behavior independently.
+
+| Location | Contents |
+|---|---|
+| [Example workspace](examples/workspace/README.md) | Fictional private workspace |
+| [Adapters](adapters/README.md) | Codex, Hermes and OpenClaw setup |
+| [Recipes](recipes/README.md) | Maintenance, handoffs and candidate review |
+| [Scripts](scripts/README.md) | Initialization and validation |
+| [Design](docs/design.md) | Data boundaries and source freshness |
+| [Maintenance](docs/maintenance.md) | Updates, backup and recovery |
+| [Release review](docs/release-review.md) | Pre-release checklist |
