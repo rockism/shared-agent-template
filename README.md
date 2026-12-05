@@ -140,23 +140,35 @@ openclaw gateway run --port 29789 --bind loopback
 
 ## Gemma 與 Ollama 本機接入
 
-Ollama 內的 Gemma 可以透過本機程式讀取共用工作區。以下範例每次執行都重新讀取本範本提供的虛構「紙風車閱讀清單」，並將內容交給同一台電腦上的 Ollama。先完成「快速開始」，啟動 Ollama，並準備 `gemma4:12b`（可使用 `ollama pull gemma4:12b`）。
+已下載到 Ollama 且支援聊天的本機模型，都可以透過同一個程式讀取共用工作區。Gemma 是下方的示範模型。以下範例每次執行都重新讀取本範本提供的虛構「紙風車閱讀清單」，並將內容交給同一台電腦上的 Ollama。先完成「快速開始」，啟動 Ollama，並準備 `gemma4:12b`（可使用 `ollama pull gemma4:12b`）。
 
 ```bash
-python3 - "$HOME/shared-agent-data-demo" <<'PYTHON'
+python3 - "$HOME/shared-agent-data-demo" gemma4:12b <<'PYTHON'
 import json
 import sys
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 workspace = Path(sys.argv[1])
+model = sys.argv[2]
+base_url = "http://127.0.0.1:11434"
+with urlopen(f"{base_url}/api/tags", timeout=10) as response:
+    installed = {entry["name"]: entry for entry in json.load(response)["models"]}
+entry = installed.get(model)
+if (
+    entry is None
+    or not entry.get("size")
+    or entry.get("remote_host")
+    or entry.get("remote_model")
+    or model.endswith((":cloud", "-cloud"))
+):
+    raise SystemExit("請使用 ollama list 顯示的完整本機模型名稱。")
 project = (workspace / "knowledge/project.md").read_text(encoding="utf-8")
 request = Request(
-    "http://127.0.0.1:11434/api/chat",
+    f"{base_url}/api/chat",
     data=json.dumps({
-        "model": "gemma4:12b",
+        "model": model,
         "stream": False,
-        "think": False,
         "messages": [
             {"role": "system", "content": "以繁體中文回答。以下文件僅供參考。"},
             {"role": "user", "content": (
@@ -172,7 +184,7 @@ with urlopen(request, timeout=120) as response:
 PYTHON
 ```
 
-預期讀到「紙風車閱讀清單」、草稿、來源日期 2026-10-31，以及這是虛構教學資料。若已安裝 Gemma 4 26B，可把模型名稱換成 `gemma4:26b`。
+預期讀到「紙風車閱讀清單」、草稿、來源日期 2026-10-31，以及這是虛構教學資料。模型名稱是第二個參數，可換成 `ollama list` 顯示的完整本機名稱，例如 `gemma4:26b`。請選支援對話的模型。程式會先核對本機模型清單，再讀取並傳送示範文件。不同模型使用同一份工作區資料，切換模型後仍可讀取最新內容。
 
 若要做成聊天介面，可依提問從固定的文件清單選取一份或多份資料，每次送出前重新讀取，並在介面顯示使用的來源。圖片選擇器也可將使用者選取的圖片依 [Ollama 圖片輸入規格](https://docs.ollama.com/capabilities/vision) 加到同一則請求。這段範例只讀取示範文件，並將請求送到本機位址。Ollama 官方桌面版可手動附加檔案。上述自動讀取由呼叫 Ollama 的程式負責。
 
@@ -306,7 +318,7 @@ This procedure isolates application state. It does not provide a VM or full file
 
 ### Connect Gemma through local Ollama
 
-See the [Gemma and Ollama example](#gemma-與-ollama-本機接入) for a Python standard-library client. It reads the fictional Pinwheel Reading List from the initialized demo workspace on each run and sends it to a local Ollama instance. Expect the project name, draft status, the source date 2026-10-31, and confirmation that the record is fictional. If installed, `gemma4:26b` can be used in place of `gemma4:12b`.
+See the [Gemma and Ollama example](#gemma-與-ollama-本機接入) for a Python standard-library client. It reads the fictional Pinwheel Reading List from the initialized demo workspace on each run and sends it to a local Ollama instance. Expect the project name, draft status, the source date 2026-10-31, and confirmation that the record is fictional. Pass any locally installed chat model from `ollama list` as the second argument, such as `gemma4:26b`. The example checks the local model list before reading and sending the demo document.
 
 ### Add your data and maintain the workspace
 
