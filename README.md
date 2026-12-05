@@ -234,6 +234,62 @@ print(local_chat_models())
 
 用快速開始建立的虛構工作區驗證時，可以先選 `gemma4:12b`，問「紙風車閱讀清單的狀態是什麼？」，再切換到已下載的 `gemma4:26b`，問「它的來源日期是什麼？」。保留同一個工作區，讓程式在兩次送出前都重新讀取 `knowledge/project.md`。預期可讀到「草稿」和「2026-10-31」。第二次提問中的「它」可由前一輪對話辨識。
 
+### 附加圖片後搭配共用記憶回答
+
+選擇已安裝、支援圖片輸入的本機模型，例如 `gemma4:12b`。聊天介面送出前，從共用工作區重新讀取相關文件，將文件和問題放進使用者訊息的 `content`，並將圖片以 Base64 放進同一則訊息的 `images`。檔案選擇器可先確認使用者選取的是可讀的圖片，再將圖片位元組交給同一個請求流程。
+
+以下範例用 Python 標準函式庫在記憶體生成左紅右藍的 PNG，並讀取快速開始所建立的虛構專案文件。
+
+```bash
+python3 - "$HOME/shared-agent-data-demo" <<'PYTHON'
+import base64
+import json
+import struct
+import sys
+import zlib
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+
+def png_chunk(kind, data):
+    checksum = zlib.crc32(kind + data)
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", checksum)
+
+
+width, height = 120, 120
+red = bytes((255, 0, 0))
+blue = bytes((0, 0, 255))
+row = bytes((0,)) + red * (width // 2) + blue * (width // 2)
+header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+test_image = (
+    bytes((137, 80, 78, 71, 13, 10, 26, 10))
+    + png_chunk(b"IHDR", header)
+    + png_chunk(b"IDAT", zlib.compress(row * height))
+    + png_chunk(b"IEND", b"")
+)
+
+project = (Path(sys.argv[1]) / "knowledge/project.md").read_text(encoding="utf-8")
+question = "圖片左半和右半各是什麼顏色？依共用文件，專案名稱和狀態為何？"
+request = Request(
+    "http://127.0.0.1:11434/api/chat",
+    data=json.dumps({
+        "model": "gemma4:12b",
+        "stream": False,
+        "messages": [
+            {"role": "system", "content": "請用繁體中文回答。"},
+            {"role": "user", "content": f"共用文件：\n{project}\n\n問題：{question}",
+             "images": [base64.b64encode(test_image).decode("ascii")]},
+        ],
+    }).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+)
+with urlopen(request, timeout=180) as response:
+    print(json.load(response)["message"]["content"])
+PYTHON
+```
+
+預期回答為左半紅色、右半藍色，專案名稱是「紙風車閱讀清單」，狀態是草稿。此範例使用由程式生成的測試圖和虛構文件，請求送到同一台電腦上的 Ollama。[Ollama 圖片輸入規格](https://docs.ollama.com/capabilities/vision)
+
 ## 填入自己的資料
 
 只修改私人目錄裡的 `policy.md` 與 `knowledge/project.md`，保留文件 metadata，更新來源與查證日期，再執行 workspace 驗證。範本內的 `examples/` 保持虛構資料。具體備份及回復步驟見 [維護說明](docs/maintenance.md)。
@@ -367,6 +423,8 @@ This procedure isolates application state. It does not provide a VM or full file
 See the [Gemma and Ollama example](#gemma-與-ollama-本機接入) for a Python standard-library client. It reads the fictional Pinwheel Reading List from the initialized demo workspace on each run and sends it to a local Ollama instance. Expect the project name, draft status, the source date 2026-10-31, and confirmation that the record is fictional. Pass any locally installed chat model from `ollama list` as the second argument, such as `gemma4:26b`. The example checks the local model list before reading and sending the demo document.
 
 The [dynamic model picker example](#聊天介面自動列出-ollama-本機模型) lists installed local chat models, refreshes the picker, and keeps the same demo workspace when switching models. Each request reloads the reference files. Recent messages can carry the conversation across model changes.
+
+The [image and shared memory example](#附加圖片後搭配共用記憶回答) sends a generated two-color image and the fictional project record in one local Ollama chat request.
 
 ### Add your data and maintain the workspace
 
