@@ -1,7 +1,7 @@
 {
   ".gitignore": "e860981aafd52b4386a50e643e96b1583a5c49c281e04301c57a9eb831aea155",
   "LICENSE": "923ab88444cbfe5b3fe8b9e4a82fd6833eb54d265bb19d5e888a115d973f6aca",
-  "README.md": "ba0ff7ae1be77c552c85d036975d3fde78b000c73bcff25f2ff81cbcfba89d7e",
+  "README.md": "0b69933d75f3d32dc8dc96b6a24ac8924fe24167a212ec15826f969f88234e89",
   "adapters/README.md": "d5d5c62a77fd7c85eebcca9b09de9468d59c5140c35affd697940e1d13140341",
   "adapters/codex.md": "5b7016aabdb6fcba0ae4cbd05833dc9846f12b8d403f823c2ea9be6bbedb387a",
   "adapters/hermes.md": "f148417cb09dd19b8abd0d2e47e36644e1acaf6151960087fe947702ab26ebe5",
@@ -10,6 +10,7 @@
   "docs/maintenance.md": "36b0fd913883cb52acaf9359b67128e67615aa44471ae165b873df9bc517439a",
   "docs/release-review.md": "8de40d830fb39514f168592b7fcfcc5efa8a8583e9768373d7a0e08652587bf7",
   "docs/validation.md": "349e546bd35baa10f55ed3dc0073bb114389fbd3892adec973ba7b219b79d51f",
+  "examples/ollama_image.py": "bc6d9f71578c946a74899e512eeb361a84c5dfc2feb5c8642edbdab2c0091b05",
   "examples/workspace/README.md": "5f325bd1581fcbb2d6506e6e9c45289e226da430bd6fd9707b1910295d52e568",
   "examples/workspace/candidates/README.md": "ce5566cf2a18ce6ec8a166ae74fb76ddddd0c865078d64382a9a78e24b0a018b",
   "examples/workspace/knowledge/project.md": "a0a29cbfe40bbff102965f67d9bc88f79790641be8df10e3efb0e4d9c70934f9",
