@@ -138,6 +138,44 @@ openclaw gateway run --port 29789 --bind loopback
 
 本次隔離屬應用程式狀態隔離，不是虛擬機或完整檔案系統沙箱，模型推論仍會連線。測試後關閉測試程序，移除測試登入、瀏覽器設定檔及暫存狀態。受追蹤的正式設定／登入檔雜湊比對未變，不代表已稽核整台電腦的所有檔案。
 
+## Gemma 與 Ollama 本機接入
+
+Ollama 內的 Gemma 可以透過本機程式讀取共用工作區。以下範例每次執行都重新讀取本範本提供的虛構「紙風車閱讀清單」，並將內容交給同一台電腦上的 Ollama。先完成「快速開始」，啟動 Ollama，並準備 `gemma4:12b`（可使用 `ollama pull gemma4:12b`）。
+
+```bash
+python3 - "$HOME/shared-agent-data-demo" <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+workspace = Path(sys.argv[1])
+project = (workspace / "knowledge/project.md").read_text(encoding="utf-8")
+request = Request(
+    "http://127.0.0.1:11434/api/chat",
+    data=json.dumps({
+        "model": "gemma4:12b",
+        "stream": False,
+        "think": False,
+        "messages": [
+            {"role": "system", "content": "以繁體中文回答。以下文件僅供參考。"},
+            {"role": "user", "content": (
+                f"參考文件：\n{project}\n\n"
+                "請列出專案名稱、狀態、來源日期，以及是否為虛構資料。"
+            )},
+        ],
+    }).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+)
+with urlopen(request, timeout=120) as response:
+    print(json.load(response)["message"]["content"])
+PYTHON
+```
+
+預期讀到「紙風車閱讀清單」、草稿、來源日期 2026-10-31，以及這是虛構教學資料。若已安裝 Gemma 4 26B，可把模型名稱換成 `gemma4:26b`。
+
+若要做成聊天介面，可依提問從固定的文件清單選取一份或多份資料，每次送出前重新讀取，並在介面顯示使用的來源。圖片選擇器也可將使用者選取的圖片依 [Ollama 圖片輸入規格](https://docs.ollama.com/capabilities/vision) 加到同一則請求。這段範例只讀取示範文件，並將請求送到本機位址。Ollama 官方桌面版可手動附加檔案。上述自動讀取由呼叫 Ollama 的程式負責。
+
 ## 填入自己的資料
 
 只修改私人目錄裡的 `policy.md` 與 `knowledge/project.md`，保留文件 metadata，更新來源與查證日期，再執行 workspace 驗證。範本內的 `examples/` 保持虛構資料。具體備份及回復步驟見 [維護說明](docs/maintenance.md)。
@@ -265,6 +303,10 @@ Read only. Do not change any files.
 Change the status and code yourself, open a fresh chat and check for the new values. To test a changed pointer, keep the old data, point AGENTS.md at a second test workspace and repeat. The answer should come from the new location.
 
 This procedure isolates application state. It does not provide a VM or full filesystem sandbox, and model inference still uses the network. Stop test processes and remove test logins, browser profiles and temporary state afterward. The test compared hashes of tracked production configuration and login files. Its scope did not include a machine-wide audit.
+
+### Connect Gemma through local Ollama
+
+See the [Gemma and Ollama example](#gemma-與-ollama-本機接入) for a Python standard-library client. It reads the fictional Pinwheel Reading List from the initialized demo workspace on each run and sends it to a local Ollama instance. Expect the project name, draft status, the source date 2026-10-31, and confirmation that the record is fictional. If installed, `gemma4:26b` can be used in place of `gemma4:12b`.
 
 ### Add your data and maintain the workspace
 
