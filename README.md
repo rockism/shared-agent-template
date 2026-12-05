@@ -188,6 +188,52 @@ PYTHON
 
 若要做成聊天介面，可依提問從固定的文件清單選取一份或多份資料，每次送出前重新讀取，並在介面顯示使用的來源。圖片選擇器也可將使用者選取的圖片依 [Ollama 圖片輸入規格](https://docs.ollama.com/capabilities/vision) 加到同一則請求。這段範例只讀取示範文件，並將請求送到本機位址。Ollama 官方桌面版可手動附加檔案。上述自動讀取由呼叫 Ollama 的程式負責。
 
+### 聊天介面自動列出 Ollama 本機模型
+
+啟動介面或按下「更新模型」時，向本機 Ollama 的 `GET /api/tags` 取得清單。用完整模型名稱作為選單的值，並依模型能力篩選。部分 Ollama 版本的清單未提供能力欄位，可用 `POST /api/show` 補查。以下 Python 範例可產生選單選項。
+
+```python
+import json
+from urllib.request import Request, urlopen
+
+BASE_URL = "http://127.0.0.1:11434"
+
+
+def local_chat_models():
+    with urlopen(f"{BASE_URL}/api/tags", timeout=10) as response:
+        models = json.load(response)["models"]
+
+    names = []
+    for model in models:
+        name = model["name"]
+        if (
+            model.get("size", 0) <= 0
+            or model.get("remote_host")
+            or model.get("remote_model")
+            or name.lower().endswith((":cloud", "-cloud"))
+        ):
+            continue
+        capabilities = model.get("capabilities")
+        if capabilities is None:
+            request = Request(
+                f"{BASE_URL}/api/show",
+                data=json.dumps({"model": name}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+            )
+            with urlopen(request, timeout=10) as response:
+                capabilities = json.load(response).get("capabilities", [])
+        if "completion" in capabilities:
+            names.append(name)
+    return sorted(set(names))
+
+
+print(local_chat_models())
+```
+
+模型選單和共用資料路徑各自維護。重新整理清單時，若原選擇仍可用就保留它。若清單為空或 Ollama 無法連線，先停用送出並顯示原因。送出問題時，依問題選取允許的文件，從同一個工作區重新讀取，並將選單目前的值放進 `POST /api/chat` 的 `model` 欄位。要在同一串對話繼續提問，可同時傳入前幾輪的文字訊息。
+
+用快速開始建立的虛構工作區驗證時，可以先選 `gemma4:12b`，問「紙風車閱讀清單的狀態是什麼？」，再切換到已下載的 `gemma4:26b`，問「它的來源日期是什麼？」。保留同一個工作區，讓程式在兩次送出前都重新讀取 `knowledge/project.md`。預期可讀到「草稿」和「2026-10-31」。第二次提問中的「它」可由前一輪對話辨識。
+
 ## 填入自己的資料
 
 只修改私人目錄裡的 `policy.md` 與 `knowledge/project.md`，保留文件 metadata，更新來源與查證日期，再執行 workspace 驗證。範本內的 `examples/` 保持虛構資料。具體備份及回復步驟見 [維護說明](docs/maintenance.md)。
@@ -319,6 +365,8 @@ This procedure isolates application state. It does not provide a VM or full file
 ### Connect Gemma through local Ollama
 
 See the [Gemma and Ollama example](#gemma-與-ollama-本機接入) for a Python standard-library client. It reads the fictional Pinwheel Reading List from the initialized demo workspace on each run and sends it to a local Ollama instance. Expect the project name, draft status, the source date 2026-10-31, and confirmation that the record is fictional. Pass any locally installed chat model from `ollama list` as the second argument, such as `gemma4:26b`. The example checks the local model list before reading and sending the demo document.
+
+The [dynamic model picker example](#聊天介面自動列出-ollama-本機模型) lists installed local chat models, refreshes the picker, and keeps the same demo workspace when switching models. Each request reloads the reference files. Recent messages can carry the conversation across model changes.
 
 ### Add your data and maintain the workspace
 
