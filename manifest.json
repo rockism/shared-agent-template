@@ -1,15 +1,17 @@
 {
   ".gitignore": "e860981aafd52b4386a50e643e96b1583a5c49c281e04301c57a9eb831aea155",
   "LICENSE": "923ab88444cbfe5b3fe8b9e4a82fd6833eb54d265bb19d5e888a115d973f6aca",
-  "README.md": "0b69933d75f3d32dc8dc96b6a24ac8924fe24167a212ec15826f969f88234e89",
+  "README.md": "3b69af965a722dee824187bfe874557affed732fcf5f6fc1d89e5cd96edc1f7b",
   "adapters/README.md": "d5d5c62a77fd7c85eebcca9b09de9468d59c5140c35affd697940e1d13140341",
   "adapters/codex.md": "5b7016aabdb6fcba0ae4cbd05833dc9846f12b8d403f823c2ea9be6bbedb387a",
   "adapters/hermes.md": "f148417cb09dd19b8abd0d2e47e36644e1acaf6151960087fe947702ab26ebe5",
   "adapters/openclaw.md": "98811d0aef2fe780a9976e45c0360b5771f506170c4806ffe631afa37a1205f7",
   "docs/design.md": "9b33bdf1b58f764c52df3a5c0e701212183d565419cc8327c47c0997d70674d6",
+  "docs/google-drive.md": "739dde4fcd8c9dbb69c332966d21b021af7f560ccf9bca34c6f2cdc8f8ef89b6",
   "docs/maintenance.md": "36b0fd913883cb52acaf9359b67128e67615aa44471ae165b873df9bc517439a",
   "docs/release-review.md": "8de40d830fb39514f168592b7fcfcc5efa8a8583e9768373d7a0e08652587bf7",
   "docs/validation.md": "349e546bd35baa10f55ed3dc0073bb114389fbd3892adec973ba7b219b79d51f",
+  "examples/google-drive/shared-summary.md": "10d2aa6fc9015602ba6fe29858fec5c4fa03899bd46e1940ff02a0fe92c82b43",
   "examples/ollama_image.py": "bc6d9f71578c946a74899e512eeb361a84c5dfc2feb5c8642edbdab2c0091b05",
   "examples/workspace/README.md": "5f325bd1581fcbb2d6506e6e9c45289e226da430bd6fd9707b1910295d52e568",
   "examples/workspace/candidates/README.md": "ce5566cf2a18ce6ec8a166ae74fb76ddddd0c865078d64382a9a78e24b0a018b",
@@ -22,6 +24,7 @@
   "recipes/maintenance.md": "223802b7b2258b9bc67384b17710d32a876d0c9bdf5e4266d0e7429a802be6fd",
   "scripts/README.md": "1da4d26091632888e799ef21286b6d696a131bde56797292a41eafeda3ce085c",
   "scripts/init_workspace.py": "bc52b219fa45ee8fc658c05e74edf5c942d7adb1c5fad4a865dd857604b43053",
+  "scripts/share_drive_summary.sh": "3d41907a386c8da887fde7bf9cfdcc1713da4c58604b5b34aad267dd7b0763b5",
   "scripts/test_tools.py": "d05879a14ecc14a07fb1cc75065d2cbac8bb9db4e953685456307183325897c3",
   "scripts/validate.py": "5041e1875f302c6156caae8637ba8ee0feff0d04ed154416d17033ff215d974d"
 }

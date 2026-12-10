@@ -5,12 +5,17 @@
 ## 繁體中文
 
 - Version：0.1.0-candidate
-- Last Update：2026-10-31
+- Last Update：2026-12-10
 - Purpose：Shared Agent Template
 
 多個 AI agent 共用文件與操作指南的本機範本。適合願意維護 Markdown、希望減少知識副本漂移的使用者。
 
-目前為初期預覽版，採用 [MIT 授權](LICENSE)。沒有自動同步、常駐服務或憑證管理功能。適用 Python 3.10 以上；腳本只使用標準函式庫。
+目前為初期預覽版，採用 [MIT 授權](LICENSE)。本機模式可獨立使用。另提供以 rclone 單向更新一份 Drive 摘要的選用範例。適用 Python 3.10 以上；腳本只使用標準函式庫。
+
+## 選擇使用方式
+
+- [本機版](#快速開始)：多個本機助理直接讀同一個工作區。
+- [本機＋Google Drive](docs/google-drive.md)：先手動分享一份摘要，再依需要啟用單向更新，讓雲端助理以檢視者身分查閱。
 
 ## 執行環境
 
@@ -279,7 +284,7 @@ python3 examples/ollama_image.py gemma4:26b
 
 ## English
 
-Version `0.1.0-candidate`, dated October 31, 2026. This early preview gives multiple AI agents a common local source for project documents and operating instructions. It suits people who maintain Markdown and want to keep separate copies from drifting apart. The scripts use the Python standard library. Synchronization, background services and credential management are outside the template's scope. [MIT License](LICENSE)
+Version `0.1.0-candidate`, documentation updated December 10, 2026. This early preview gives multiple AI agents a common local source for project documents and operating instructions. It suits people who maintain Markdown and want to keep separate copies from drifting apart. The scripts use the Python standard library. For cloud agents, follow the optional [Google Drive quick start](docs/google-drive.md) to publish one read-only summary. Scheduled updates require a user-configured rclone remote. [MIT License](LICENSE)
 
 ### Download and quick start
 
