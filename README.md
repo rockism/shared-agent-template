@@ -4,13 +4,15 @@
 
 ## 繁體中文
 
-- Version：0.1.0-candidate
-- Last Update：2026-12-10
+- Version：0.2.0-preview.1
+- Last Update：2026-12-19
 - Purpose：Shared Agent Template
 
 多個 AI agent 共用文件與操作指南的本機範本。適合願意維護 Markdown、希望減少知識副本漂移的使用者。
 
 目前為初期預覽版，採用 [MIT 授權](LICENSE)。本機模式可獨立使用。另提供以 rclone 單向更新一份 Drive 摘要的選用範例。適用 Python 3.10 以上；腳本只使用標準函式庫。
+
+**0.2 預覽版**加入[任務驗收](#五分鐘試跑任務驗收)。新工作區會帶入共用指引，讓助理先定義成功條件，交付前核對結果。用一份虛構的讀書會週報，就能測試資料過期或漏收一段時，助理應該如何處理。
 
 ## 選擇使用方式
 
@@ -44,6 +46,30 @@ python3 scripts/validate.py workspace "$HOME/shared-agent-data-demo"
 
 三個指令應依序顯示 `PASS`、`Created example workspace`、`PASS`。若目標目錄已存在，初始化會拒絕執行；已有資料時直接驗證，想重新試用則選另一個新目錄，不要刪除既有資料。
 
+## 五分鐘試跑任務驗收
+
+在範本根目錄執行以下指令。示範只用記憶體內的收件箱，不連網、不需要金鑰，也不建立排程。
+
+```sh
+python3 scripts/acceptance_demo.py
+```
+
+| 情境 | 預期行為 | 額外提醒 |
+|---|---|---|
+| 完整送達 | 送出兩段，逐段核對收件人和全文 | 無 |
+| 資料過期 | 送出前攔下，零段送出 | 一次，指出日期不符 |
+| 漏收第二段 | 兩張收據都有，讀回才發現缺段，停止並保留證據 | 一次，指出缺少第二段 |
+
+三行都出現 `PASS`，表示示範如預期辨識成功與失敗。正式平台的送達狀態仍需另外驗證。
+
+### 換成自己的助理測一次
+
+1. 檢閱新工作區裡的 [AGENTS.md](examples/workspace/AGENTS.md) 和 [policy.md](examples/workspace/policy.md)。在能載入專案指引的助理中，以剛初始化的工作區為根目錄，開啟唯讀新對話。若平台沒有自動載入專案指引，請參考[接入方式](adapters/README.md)。
+2. 只問「幫這個排程加上自動驗收」。不給檔案路徑，也不提供排程名稱。
+3. 從工具紀錄確認助理有讀到工作區內的 [scheduled-task-acceptance.md](examples/workspace/scheduled-task-acceptance.md)。回答應先說明送出前查資料、送出後逐段讀回、失敗才提醒並交代原因，最後才問是哪個排程。沒有可查的讀取紀錄時，標示來源尚未驗證。
+
+這個測試不該觸發任何排程或對外傳訊。三種本機命令列的測試結果見[驗證紀錄](docs/validation.md)。
+
 ## 首次接入 agent
 
 先在專案目錄執行 `pwd` 取得範本的絕對路徑，再執行 `python3 -c 'from pathlib import Path; print(Path.home() / "shared-agent-data-demo")'` 取得私人資料路徑。
@@ -61,9 +87,11 @@ python3 scripts/validate.py workspace "$HOME/shared-agent-data-demo"
 
 預期答案：專案為「紙風車閱讀清單」、狀態「草稿」、來源日期 `2026-10-31`，且明確指出是虛構教學資料。若 agent 無法存取本機目錄，需先依該平台設定檔案存取，不能視為接入成功。
 
-確認首次讀取後，再選讀 [adapter 指引](adapters/README.md)，把接入文字放到該 agent 的持續性指引。另開新對話重測，才能確認持續性設定有效；本範本不會自動完成這一步。
+初始化會建立工作區指引，平台設定維持不變。首次讀取成功後，另開新對話，不提供路徑重測，確認助理能自行找到文件。
 
 ## WebChat 與 Hermes 桌面接入
+
+以下示範把專案和資料放在不同目錄。若已直接使用初始化的工作區，無需再建立 AGENTS.md。
 
 ### 已完成的驗收
 
@@ -274,7 +302,7 @@ python3 examples/ollama_image.py gemma4:26b
 |---|---|
 | [examples/workspace/](examples/workspace/README.md) | 虛構私人工作目錄樣本 |
 | [adapters/](adapters/README.md) | Codex、Hermes、OpenClaw 的接入指引 |
-| [recipes/](recipes/README.md) | 維護、交接與候選審閱 |
+| [recipes/](recipes/README.md) | 排程驗收、維護、交接與候選審閱 |
 | [scripts/](scripts/README.md) | 初始化與驗證 |
 | [docs/design.md](docs/design.md) | 資料邊界與來源時效 |
 | [docs/maintenance.md](docs/maintenance.md) | 更新、備份與回復 |
@@ -284,7 +312,7 @@ python3 examples/ollama_image.py gemma4:26b
 
 ## English
 
-Version `0.1.0-candidate`, documentation updated December 10, 2026. This early preview gives multiple AI agents a common local source for project documents and operating instructions. It suits people who maintain Markdown and want to keep separate copies from drifting apart. The scripts use the Python standard library. For cloud agents, follow the optional [Google Drive quick start](docs/google-drive.md) to publish one read-only summary. Scheduled updates require a user-configured rclone remote. [MIT License](LICENSE)
+Version `0.2.0-preview.1`, documentation updated December 19, 2026. This early preview gives multiple AI agents a common local source for project documents and operating instructions. It suits people who maintain Markdown and want to keep separate copies from drifting apart. The scripts use the Python standard library. For cloud agents, follow the optional [Google Drive quick start](docs/google-drive.md) to publish one read-only summary. Scheduled updates require a user-configured rclone remote. [MIT License](LICENSE)
 
 ### Download and quick start
 
@@ -305,6 +333,12 @@ python3 scripts/validate.py workspace "$HOME/shared-agent-data-demo"
 
 Expect `PASS`, `Created example workspace`, then `PASS`. Initialization requires a new destination outside the template and refuses to overwrite existing data. Start with a demo directory. Validate an existing workspace directly, or choose another new directory for a fresh trial. Later updates do not require reinitialization.
 
+### Try the offline acceptance demo
+
+Run `python3 scripts/acceptance_demo.py` from the template root. It uses a fictional newsletter and an in-memory inbox. All three scenarios should print `PASS`. A complete two-part report produces no extra alert. Stale data stops delivery. A missing second message triggers one alert even though both receipts exist. The demo needs no credentials and sends nothing externally.
+
+Open a fresh read-only session in the initialized workspace. Ask only “幫這個排程加上自動驗收” (add automatic acceptance checks to this schedule). Verify a read of [the recipe](examples/workspace/scheduled-task-acceptance.md) in the tool trace. The agent should describe source validation, full delivery readback and failure-only alerts with the failed step and reason, then ask which schedule. No schedule should change. See [test coverage](docs/validation.md).
+
 ### Connect your first agent
 
 Run `pwd` in the template directory. Get the private workspace path with `python3 -c 'from pathlib import Path; print(Path.home() / "shared-agent-data-demo")'`. Substitute those absolute paths into this prompt for an agent with local file access:
@@ -318,9 +352,11 @@ Report the project name, status, source date and whether the data is real.
 List the files you actually read. If you cannot read them, say so.
 ```
 
-The sample project is 「紙風車閱讀清單」, its status is 「草稿」 (draft), its source date is `2026-10-31`, and its data is fictional. If the agent cannot read the directory, configure file access and repeat the test. After the first successful read, follow the [adapter guide](adapters/README.md) to add persistent instructions. Test again in a new chat to verify persistence.
+The sample project is 「紙風車閱讀清單」, its status is 「草稿」 (draft), its source date is `2026-10-31`, and its data is fictional. If the agent cannot read the directory, configure file access and repeat the test. The demo workspace includes AGENTS.md. Verify discovery in a new chat without a path. See the [adapter guide](adapters/README.md) if project instructions are not loaded automatically.
 
 ### WebChat and Hermes Desktop verification
+
+The example below separates project and data directories. Skip the extra AGENTS.md setup when using the initialized workspace directly.
 
 On October 31, 2026, the following tests used fictional data and isolated application state on macOS. Each query was sent through the actual chat interface.
 
@@ -408,7 +444,7 @@ Edit `policy.md` and `knowledge/project.md` in your private directory, preserve 
 |---|---|
 | [Example workspace](examples/workspace/README.md) | Fictional private workspace |
 | [Adapters](adapters/README.md) | Codex, Hermes and OpenClaw setup |
-| [Recipes](recipes/README.md) | Maintenance, handoffs and candidate review |
+| [Recipes](recipes/README.md) | Schedule acceptance, maintenance, handoffs and candidate review |
 | [Scripts](scripts/README.md) | Initialization and validation |
 | [Design](docs/design.md) | Data boundaries and source freshness |
 | [Maintenance](docs/maintenance.md) | Updates, backup and recovery |

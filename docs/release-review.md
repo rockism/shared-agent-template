@@ -1,7 +1,7 @@
 # 發布候選審閱
 
-- Version：0.1.0-candidate
-- Last Update：2026-10-31
+- Version：0.2.0-preview.1
+- Last Update：2026-12-19
 - Purpose：發布候選審閱
 
 本候選版從零撰寫通用文件與工具，未複製正式私人資料、日誌、備份或既有服務更新腳本。
@@ -13,4 +13,4 @@
 - 已確認專案名稱 shared-agent-template、MIT 授權與著作權署名 Rock。
 - 本次初始發布已取得使用者授權；後續對外變更依各次任務授權執行。
 
-驗證證據見 [validation.md](validation.md)。平台端實際接入仍待確認。
+驗證證據見 [validation.md](validation.md)。離線演練、助理新對話和正式平台交付要分開驗證。

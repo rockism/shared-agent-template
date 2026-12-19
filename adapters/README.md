@@ -1,11 +1,11 @@
 # Agent 接入指引
 
-- Version：0.1.0-candidate
-- Last Update：2026-10-31
+- Version：0.2.0-preview.1
+- Last Update：2026-12-19
 - Purpose：Agent 接入指引
 
 - [Codex](codex.md)
 - [Hermes](hermes.md)
 - [OpenClaw](openclaw.md)
 
-三者皆需使用者把真實路徑接入各自目前有效的入口。本範本不自動改寫平台設定，不宣稱已通過特定版本整合測試。
+新工作區自帶 [AGENTS.md](../examples/workspace/AGENTS.md)。先以新工作區為根目錄，依 [README](../README.md#五分鐘試跑任務驗收) 開新對話測試。若平台無法載入專案指引，或共用資料另放在其他位置，再依上方的接入指引設定。範本不會改寫平台或全域設定。
