@@ -9,7 +9,12 @@ from pathlib import Path
 def validate(root, mode):
     root = root.resolve()
     errors = []
-    required = ['README.md', 'policy.md', 'knowledge/project.md', 'memory/README.md', 'candidates/README.md'] if mode == 'workspace' else ['README.md', 'manifest.json', 'scripts/init_workspace.py', 'scripts/validate.py', 'examples/workspace/policy.md']
+    required = ['README.md', 'AGENTS.md', 'policy.md', 'scheduled-task-acceptance.md',
+                'knowledge/project.md', 'memory/README.md', 'candidates/README.md']
+    if mode == 'template':
+        required = ['examples/workspace/' + name for name in required] + [
+            'README.md', 'manifest.json', 'scripts/init_workspace.py',
+            'scripts/validate.py', 'scripts/acceptance_demo.py']
     for name in required:
         if not (root / name).is_file():
             errors.append('missing: ' + name)

@@ -1,13 +1,14 @@
 # OpenClaw Adapter
 
-- Version：0.1.0-candidate
-- Last Update：2026-10-31
+- Version：0.2.0-preview.1
+- Last Update：2026-12-19
 - Purpose：OpenClaw Adapter
 
-將下列文字加入你已確認會被該 agent 讀取的專案指引或工作提示；先將占位符換成實際絕對路徑。
+若已載入新工作區的 AGENTS.md，直接進行[新對話測試](../README.md#五分鐘試跑任務驗收)。否則，將下列文字加入你已確認會被該 agent 讀取的專案指引或工作提示；先將占位符換成實際絕對路徑。
 
 ```text
 共用私人資料位於 <PRIVATE_WORKSPACE>。
+遵循 <PRIVATE_WORKSPACE>/AGENTS.md 的任務驗收指引。
 先讀該目錄 README.md 與 policy.md，再按任務讀必要來源。
 通用流程位於 <TEMPLATE_ROOT>/recipes/，按需讀取。
 私人記憶保留來源指標；不要複製易變狀態。
